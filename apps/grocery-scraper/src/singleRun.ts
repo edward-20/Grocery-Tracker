@@ -1,8 +1,4 @@
-import {
-  makeConnectionPool,
-  initDbSchema,
-  isInitialised,
-} from "@grocery-tracker/db";
+import { makeConnectionPool } from "@grocery-tracker/db";
 import {
   getCurrentTimeInSydney,
   loadConfig,
@@ -16,12 +12,6 @@ const pool = makeConnectionPool(config.database);
 const resend = new Resend(config.resend.apiKey);
 
 try {
-  const initialisedStatus = await isInitialised(config.database);
-  if (initialisedStatus.status === "not-initialised") {
-    initDbSchema(config.database);
-  } else if (initialisedStatus.status === "broken") {
-    throw new Error("Database is broken");
-  }
   const summary = await runScrape(config, pool, resend);
   const message =
     `Scheduled scrape complete: ${summary.productsScraped} scanned product(s), ` +
@@ -37,7 +27,7 @@ try {
       config.domain,
       resend,
     );
-  } catch (error) {
+  } catch {
     console.error("Couldn't send notification email");
   }
 } catch (error) {

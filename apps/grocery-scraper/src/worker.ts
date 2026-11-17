@@ -4,11 +4,7 @@ import {
   loadConfig,
   sendEmail,
 } from "@grocery-tracker/utils";
-import {
-  makeConnectionPool,
-  isInitialised,
-  initDbSchema,
-} from "@grocery-tracker/db";
+import { makeConnectionPool } from "@grocery-tracker/db";
 import { runScrape } from "./scraper/runScraper.js";
 import { Resend } from "resend";
 
@@ -33,12 +29,6 @@ async function runScheduledScrape(): Promise<void> {
   const pool = makeConnectionPool(config.database);
 
   try {
-    const initialisedStatus = await isInitialised(config.database);
-    if (initialisedStatus.status === "not-initialised") {
-      initDbSchema(config.database);
-    } else if (initialisedStatus.status === "broken") {
-      throw new Error("Database is broken");
-    }
     const summary = await runScrape(config, pool, resend);
     const message =
       `Scheduled scrape complete: ${summary.productsScraped} scanned product(s), ` +
@@ -54,7 +44,7 @@ async function runScheduledScrape(): Promise<void> {
         config.domain,
         resend,
       );
-    } catch (error) {
+    } catch {
       console.error("Couldn't send notification email");
     }
   } catch (error) {

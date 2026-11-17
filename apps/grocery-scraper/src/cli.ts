@@ -9,7 +9,6 @@ import {
 } from "@grocery-tracker/db";
 import { CategoryRepository, ProductRepository } from "@grocery-tracker/db";
 import { ColesScraper } from "./scraper/colesScraper.js";
-import { isInitialised, initDbSchema } from "@grocery-tracker/db";
 
 const config = loadConfig(process.env.CONFIG_PATH);
 const pool = makeConnectionPool(config.database);
@@ -52,12 +51,6 @@ const selectedCategory = await select({
 console.log(`Scraping ${action}: ${selectedCategory}`);
 
 try {
-  const initialisedStatus = await isInitialised(config.database);
-  if (initialisedStatus.status === "not-initialised") {
-    initDbSchema(config.database);
-  } else if (initialisedStatus.status === "broken") {
-    throw new Error("Database is broken");
-  }
   const categoryRepository: CategoryRepository = new PostgresCategoryRepository(
     pool,
   );
@@ -79,7 +72,9 @@ try {
     try {
       await productRepository.createOrUpdate(product);
     } catch (error) {
-      console.error(`Failed to create/update product ${product.name}`);
+      console.error(
+        `Failed to create/update product ${product.name} because of ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 } catch (error) {

@@ -58,5 +58,3 @@ Files of the form `seed/<number>/<date>.sql` indicate that up to migration
 - Implement `gen:migration` to automatically generate a sql file which captures
   the schema diff between the current live postgres container and the latest
   version (tools such as migra or sqitch may be useful)
-- make `isInitialised` better implemented to match what the latest version
-  states the schema is

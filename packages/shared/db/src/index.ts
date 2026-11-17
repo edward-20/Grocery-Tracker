@@ -9,4 +9,3 @@ export {
   PostgresRetailerRepository,
 } from "./postgresRepository.js";
 export { makeConnectionPool, DatabaseConfig } from "./createPool.js";
-export { initDbSchema, isInitialised } from "./initDbSchema.js";

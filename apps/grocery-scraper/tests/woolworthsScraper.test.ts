@@ -1,12 +1,10 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Browser } from "playwright";
 import { chromium } from "playwright-extra";
 import { WoolworthsScraper } from "../src/scraper/woolworthsScraper.js";
 import { readFile } from "fs/promises";
 import { Category } from "@grocery-tracker/domain-model";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
-import { PostgreSqlContainer } from "@testcontainers/postgresql";
-import { initDbSchema } from "@grocery-tracker/db";
 import { Config } from "@grocery-tracker/utils";
 
 const scraperConfig: Config = {
@@ -47,24 +45,6 @@ const scraperConfig: Config = {
   },
   domain: "fake",
 };
-
-let container: Awaited<ReturnType<PostgreSqlContainer["start"]>>;
-
-beforeAll(async () => {
-  container = await new PostgreSqlContainer("timescale/timescaledb:latest-pg16")
-    .withDatabase(scraperConfig.database.database)
-    .withUsername(scraperConfig.database.user)
-    .withPassword(scraperConfig.database.password)
-    .start();
-
-  initDbSchema({
-    host: container.getHost(),
-    port: container.getMappedPort(5432),
-    database: container.getDatabase(),
-    user: container.getUsername(),
-    password: container.getPassword(),
-  });
-}, 0);
 
 describe("WoolworthsScraper", () => {
   it("parses the categories payload", async () => {

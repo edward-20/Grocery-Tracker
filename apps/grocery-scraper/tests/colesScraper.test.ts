@@ -1,13 +1,4 @@
-import {
-  describe,
-  expect,
-  it,
-  beforeAll,
-  afterAll,
-  beforeEach,
-  afterEach,
-} from "vitest";
-import { PostgreSqlContainer } from "@testcontainers/postgresql";
+import { describe, expect, it, beforeEach, afterEach } from "vitest";
 import { Browser, Page, BrowserContext } from "playwright";
 import { chromium } from "playwright-extra";
 import StealthPlugin from "puppeteer-extra-plugin-stealth";
@@ -16,7 +7,6 @@ import { readFile } from "fs/promises";
 import { sleep } from "../src/utils/time.js";
 import { Category } from "@grocery-tracker/domain-model";
 import { Config } from "@grocery-tracker/utils";
-import { initDbSchema } from "@grocery-tracker/db";
 
 const expectedCategoriesUnparsed = await readFile(
   "tests/fixtures/coles/parsed/coles-parsed-categories.json",
@@ -63,28 +53,6 @@ const scraperConfig: Config = {
     apiKey: "fake",
   },
 };
-
-let container: Awaited<ReturnType<PostgreSqlContainer["start"]>>;
-
-beforeAll(async () => {
-  container = await new PostgreSqlContainer("timescale/timescaledb:latest-pg16")
-    .withDatabase(scraperConfig.database.database)
-    .withUsername(scraperConfig.database.user)
-    .withPassword(scraperConfig.database.password)
-    .start();
-
-  initDbSchema({
-    host: container.getHost(),
-    port: container.getMappedPort(5432),
-    database: container.getDatabase(),
-    user: container.getUsername(),
-    password: container.getPassword(),
-  });
-}, 0);
-
-afterAll(async () => {
-  await container.stop();
-});
 
 describe("ColesScraper", () => {
   let scraper: ColesScraper;
