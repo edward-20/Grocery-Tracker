@@ -8,4 +8,3 @@ export {
   PostgresCategoryRepository,
   PostgresRetailerRepository,
 } from "./postgresRepository.js";
-export { makeConnectionPool, DatabaseConfig } from "./createPool.js";

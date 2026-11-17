@@ -20,10 +20,12 @@
   "dependencies": {
     "@grocery-tracker/domain-model": "workspace:*",
     "@types/node": "catalog:",
+    "pg": "^8.23.0",
     "resend": "^6.28.1",
     "yaml": "^2.9.0"
   },
   "devDependencies": {
+    "@types/pg": "^8.23.1",
     "tsup": "catalog:"
   }
 }

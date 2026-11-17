@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute } from "node:path";
 import YAML from "yaml";
 import type { Retailer } from "@grocery-tracker/domain-model";
+import type { DatabaseConfig } from "./createPool.js";
 
 type RetailerName = "Woolworths" | "Coles";
 
@@ -14,14 +15,7 @@ export interface RetailerScrapeConfig {
 }
 
 export interface Config {
-  database: {
-    host: string;
-    port: number;
-    database: string;
-    user: string;
-    password: string;
-    max?: number;
-  };
+  database: DatabaseConfig;
   schedule: {
     cron: string;
   };
@@ -41,14 +35,7 @@ export interface Config {
 }
 
 type ConfigInput = {
-  database?: {
-    host?: string;
-    port?: number;
-    database?: string;
-    user?: string;
-    password?: string;
-    max?: number;
-  };
+  database?: Partial<DatabaseConfig>;
   schedule?: {
     cron?: string;
   };

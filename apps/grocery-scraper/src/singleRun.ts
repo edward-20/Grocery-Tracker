@@ -1,7 +1,7 @@
-import { makeConnectionPool } from "@grocery-tracker/db";
 import {
   getCurrentTimeInSydney,
   loadConfig,
+  makeConnectionPool,
   sendEmail,
 } from "@grocery-tracker/utils";
 import { runScrape } from "./scraper/runScraper.js";

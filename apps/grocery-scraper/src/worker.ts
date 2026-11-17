@@ -2,9 +2,9 @@ import cron from "node-cron";
 import {
   getCurrentTimeInSydney,
   loadConfig,
+  makeConnectionPool,
   sendEmail,
 } from "@grocery-tracker/utils";
-import { makeConnectionPool } from "@grocery-tracker/db";
 import { runScrape } from "./scraper/runScraper.js";
 import { Resend } from "resend";
 

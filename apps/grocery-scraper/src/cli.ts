@@ -1,5 +1,4 @@
-import { loadConfig } from "@grocery-tracker/utils";
-import { makeConnectionPool } from "@grocery-tracker/db";
+import { loadConfig, makeConnectionPool } from "@grocery-tracker/utils";
 import { select } from "@inquirer/prompts";
 import { WoolworthsScraper } from "./scraper/woolworthsScraper.js";
 import { RetailerScraper } from "./scraper/retailerScraper.js";

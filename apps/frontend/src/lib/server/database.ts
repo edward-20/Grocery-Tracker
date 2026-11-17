@@ -1,12 +1,11 @@
 import { env } from '$env/dynamic/private';
 import {
-	makeConnectionPool,
 	PostgresCategoryRepository,
 	PostgresProductRepository,
 	type CategoryRepository,
 	type ProductRepository
 } from '@grocery-tracker/db';
-import { loadConfig } from '@grocery-tracker/utils';
+import { loadConfig, makeConnectionPool } from '@grocery-tracker/utils';
 
 const FRONTEND_POOL_MAX = 5;
 
