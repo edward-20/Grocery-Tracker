@@ -14,6 +14,7 @@ jobs:
     outputs:
       frontend: ${{ steps.filter.outputs.frontend }}
       scraper: ${{ steps.filter.outputs.scraper }}
+      migrator: ${{ steps.filter.outputs.migrator }}
     steps:
       - name: Check out the release commit and its history
         uses: actions/checkout@v6
@@ -57,6 +58,11 @@ jobs:
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
+            migrator:
+              - 'apps/migrator/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
 
   publish:
     name: Publish ${{ matrix.image }}
@@ -72,6 +78,9 @@ jobs:
           - image: grocery-tracker-scraper
             dockerfile: apps/grocery-scraper/Dockerfile
             changed: ${{ needs.changes.outputs.scraper }}
+          - image: grocery-tracker-migrator
+            dockerfile: apps/migrator/Dockerfile
+            changed: ${{ needs.changes.outputs.migrator }}
     steps:
       - name: Check out the release commit
         uses: actions/checkout@v6
