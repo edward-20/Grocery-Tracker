@@ -21,30 +21,9 @@ type ConfigFile = {
 };
 
 async function loadConfiguration(): Promise<ClientConfig> {
-  if (process.env.DATABASE_URL) {
-    return { connectionString: process.env.DATABASE_URL };
-  }
-
-  const fromEnvironment = {
-    host: process.env.DB_HOST,
-    port: process.env.DB_PORT ? Number(process.env.DB_PORT) : undefined,
-    database: process.env.DB_DATABASE,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-  };
-  if (
-    fromEnvironment.host ||
-    fromEnvironment.database ||
-    fromEnvironment.user
-  ) {
-    return fromEnvironment;
-  }
-
   const configPath = process.env.CONFIG_PATH;
   if (!configPath) {
-    throw new Error(
-      "Set DATABASE_URL, DB_HOST/DB_DATABASE/DB_USER/DB_PASSWORD, or CONFIG_PATH",
-    );
+    throw new Error("Set CONFIG_PATH");
   }
   if (!isAbsolute(configPath)) {
     throw new Error(
@@ -65,9 +44,7 @@ async function loadConfiguration(): Promise<ClientConfig> {
 }
 
 async function loadMigrations(): Promise<Migration[]> {
-  const directory = process.env.MIGRATIONS_DIR
-    ? resolve(process.env.MIGRATIONS_DIR)
-    : fileURLToPath(new URL("../migrations/", import.meta.url));
+  const directory = fileURLToPath(new URL("../migrations/", import.meta.url));
   const files = (await readdir(directory)).sort();
   const migrations: Migration[] = [];
 
