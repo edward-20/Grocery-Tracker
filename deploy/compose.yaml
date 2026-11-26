@@ -1,0 +1,64 @@
+name: grocery-tracker
+
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in /etc/grocery-tracker/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in /etc/grocery-tracker/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in /etc/grocery-tracker/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  frontend:
+    image: ${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME in /etc/grocery-tracker/.env}/grocery-tracker-frontend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      CONFIG_PATH: /etc/grocery-tracker/config.yaml
+    volumes:
+      - ${CONFIG_PATH_ON_HOST:?Set CONFIG_PATH_ON_HOST in /etc/grocery-tracker/.env}:/etc/grocery-tracker/config.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "3000"
+
+  scraper:
+    image: ${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME in /etc/grocery-tracker/.env}/grocery-tracker-scraper:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      CONFIG_PATH: /etc/grocery-tracker/config.yaml
+    volumes:
+      - ${CONFIG_PATH_ON_HOST:?Set CONFIG_PATH_ON_HOST in /etc/grocery-tracker/.env}:/etc/grocery-tracker/config.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  migrator:
+    image: ${DOCKERHUB_USERNAME:?Set DOCKERHUB_USERNAME in /etc/grocery-tracker/.env}/grocery-tracker-migrator:${IMAGE_TAG:-latest}
+    restart: "no"
+    environment:
+      CONFIG_PATH: /etc/grocery-tracker/config.yaml
+    volumes:
+      - ${CONFIG_PATH_ON_HOST:?Set CONFIG_PATH_ON_HOST in /etc/grocery-tracker/.env}:/etc/grocery-tracker/config.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in /etc/grocery-tracker/.env}
+    depends_on:
+      frontend:
+        condition: service_started
+
+volumes:
+  postgres_data:

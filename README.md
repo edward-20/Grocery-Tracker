@@ -112,6 +112,7 @@ builds and pushes these Docker Hub images:
 
 - `<DOCKERHUB_USERNAME>/grocery-tracker-frontend`
 - `<DOCKERHUB_USERNAME>/grocery-tracker-scraper`
+- `<DOCKERHUB_USERNAME>/grocery-tracker-migrator`
 
 Before publishing the first release, add these repository settings in GitHub:
 
@@ -130,34 +131,12 @@ The scraper image is also a node process that is a cron job running a scrape at
 a rate configured by the scraper config. It also requires the `.env` file with a
 path to `CONFIG_PATH`.
 
-## Continuous Deployment (WIP)
+## Continuous Deployment
 
-The deployment process is:
-
-1. Cut a release
-2. Github actions build and push images to your docker hub repository.
-3. Your production server pulls in these images and redeploys. Note that your
-   production server must supply an `.env` file with `CONFIG_PATH` path to a
-   `config.yaml` for these images to run.
-
-[For my personal deployment of this project](https://ausgroceriescomparison.store), I
-have elected to run a docker compose with the following services and images.
-
-| Service    | Image                                           |
-| ---------- | ----------------------------------------------- |
-| Scraper    | `<DOCKERHUB_USERNAME>/grocery-tracker-scraper`  |
-| Frontend   | `<DOCKERHUB_USERNAME>/grocery-tracker-frontend` |
-| Database   | `timescale/timescaledb:latest-pg17`             |
-| Watchtower | `containrrr/watchtower`                         |
-
-The watchtower watches for pushes to the container registries and pulls them in
-immediately.
-
-The database volume requires the `schema.sql` in order to be inited. There is
-currently no mechanism for migration, refer to Future Plans.
-
-I have also used `xvfb` to create a virtual display server for the scraper
-(running in headed mode) to connect to.
+The production deployment artifacts are in [`deploy/`](deploy/README.md). They
+define PostgreSQL/TimescaleDB, frontend, scraper, migrator, and a Cloudflare
+Tunnel, plus a systemd timer that pulls released images every 15 minutes. The
+migrator runs before updated applications are recreated.
 
 # Future Plans
 

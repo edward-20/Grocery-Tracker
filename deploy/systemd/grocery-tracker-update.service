@@ -1,0 +1,10 @@
+[Unit]
+Description=Pull and deploy Grocery Tracker release images
+Wants=docker.service
+After=docker.service network-online.target
+ConditionPathExists=/etc/grocery-tracker/.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/grocery-tracker/deploy
+ExecStart=/opt/grocery-tracker/deploy/update.sh

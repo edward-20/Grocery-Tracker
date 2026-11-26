@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Docker Hub for Grocery Tracker releases every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+Unit=grocery-tracker-update.service
+
+[Install]
+WantedBy=timers.target

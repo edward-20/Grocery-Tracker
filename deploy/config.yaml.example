@@ -1,0 +1,33 @@
+# Copy to /etc/grocery-tracker/config.yaml, set ownership to root and mode to 0600.
+# The database password must equal POSTGRES_PASSWORD in /etc/grocery-tracker/.env.
+database:
+  host: postgres
+  port: 5432
+  database: groceries
+  user: grocery_tracker
+  password: replace-with-a-long-random-password
+  max: 5
+
+schedule:
+  cron: "0 3 * * *"
+
+browser:
+  headless: true
+
+scrape:
+  throttleBetweenPagesMs: 1500
+  navigationTimeoutMs: 45000
+  notifiedEmail: you@example.com
+
+retailers:
+  - name: Woolworths
+    enabled: true
+    retriesPerCategory: 3
+  - name: Coles
+    enabled: true
+    retriesPerCategory: 3
+
+resend:
+  apiKey: replace-with-your-resend-api-key
+
+domain: example.com
