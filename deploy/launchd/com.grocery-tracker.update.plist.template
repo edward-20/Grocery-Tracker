@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.grocery-tracker.update</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__HOME__/grocery-tracker/deploy/update.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>DEPLOYMENT_DIR</key>
+    <string>__HOME__/grocery-tracker/deploy</string>
+    <key>ENVIRONMENT_FILE</key>
+    <string>__HOME__/.config/grocery-tracker/.env</string>
+    <key>UPDATE_LOCK_DIRECTORY</key>
+    <string>__HOME__/.cache/grocery-tracker-update.lock</string>
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/grocery-tracker-update.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/grocery-tracker-update.error.log</string>
+</dict>
+</plist>

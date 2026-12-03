@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-readonly deployment_dir="/opt/grocery-tracker/deploy"
-readonly environment_file="/etc/grocery-tracker/.env"
-readonly lock_file="/run/grocery-tracker-update.lock"
+readonly deployment_dir="${DEPLOYMENT_DIR:-/opt/grocery-tracker/deploy}"
+readonly environment_file="${ENVIRONMENT_FILE:-/etc/grocery-tracker/.env}"
+readonly lock_directory="${UPDATE_LOCK_DIRECTORY:-${TMPDIR:-/tmp}/grocery-tracker-update.lock}"
 
 if [[ ! -r "$environment_file" ]]; then
   echo "Missing $environment_file" >&2
@@ -28,11 +28,29 @@ if [[ ! -r "$CONFIG_PATH_ON_HOST" ]]; then
   exit 1
 fi
 
-exec 9>"$lock_file"
-flock -n 9 || {
-  echo "Another deployment update is already running."
-  exit 0
+acquire_lock() {
+  if mkdir "$lock_directory" 2>/dev/null; then
+    printf '%s\n' "$$" >"$lock_directory/pid"
+    trap 'rm -f "$lock_directory/pid"; rmdir "$lock_directory"' EXIT
+    return
+  fi
+
+  local existing_pid
+  existing_pid="$(cat "$lock_directory/pid" 2>/dev/null || true)"
+  if [[ "$existing_pid" =~ ^[0-9]+$ ]] && kill -0 "$existing_pid" 2>/dev/null; then
+    echo "Another deployment update is already running."
+    exit 0
+  fi
+
+  rm -f "$lock_directory/pid"
+  rmdir "$lock_directory" 2>/dev/null || {
+    echo "Unable to clear stale lock at $lock_directory" >&2
+    exit 1
+  }
+  acquire_lock
 }
+
+acquire_lock
 
 compose=(docker compose --project-directory "$deployment_dir" --env-file "$environment_file" -f "$deployment_dir/compose.yaml")
 tag="${IMAGE_TAG:-latest}"
